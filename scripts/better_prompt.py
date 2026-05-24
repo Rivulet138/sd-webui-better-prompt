@@ -127,14 +127,21 @@ def on_app_started(demo: Optional[gr.Blocks], app: FastAPI) -> None:
         result = []
         match extra_network_type:
             case "lora":
-                sys.path.append(extensions_builtin_dir)
-                from Lora.ui_extra_networks_lora import ExtraNetworksPageLora
-                sys.path.remove(extensions_builtin_dir)
+                lora_extension_dir = Path(extensions_builtin_dir).joinpath("sd_forge_lora")
+                sys.path.insert(0, str(lora_extension_dir))
+                try:
+                    from ui_extra_networks_lora import ExtraNetworksPageLora
+                finally:
+                    try:
+                        sys.path.remove(str(lora_extension_dir))
+                    except ValueError:
+                        pass
 
                 lora = ExtraNetworksPageLora()
                 for item in lora.list_items():
+                    search_term = item.get("search_term") or " ".join(item.get("search_terms", []))
                     result.append(
-                        {"name": item["name"], "preview": item["preview"], "search_term": item["search_term"]})
+                        {"name": item["name"], "preview": item["preview"], "search_term": search_term})
             case "textual-inversion":
                 from modules.ui_extra_networks_textual_inversion import ExtraNetworksPageTextualInversion
 
